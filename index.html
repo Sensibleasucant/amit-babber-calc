@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+  <title>Arhatiya Calc • AMIT BABBER • I-Form & J-Form</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="shortcut icon" href="logo.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans', sans-serif;
+      background: linear-gradient(180deg, #f8fafc, #eef2f7);
+      padding: 12px 10px 40px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      color: #0f172a;
+    }
+    .app-container { max-width: 560px; width: 100%; margin: 0 auto; }
+    .shop-header {
+      background: linear-gradient(145deg, #0f172a, #1e293b);
+      border-radius: 22px;
+      padding: 18px 16px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 20px rgba(15,23,42,0.18);
+      border: 1px solid #334155;
+      color: #fff;
+    }
+    .shop-name {
+      font-family: 'Baloo 2', cursive;
+      font-weight: 800;
+      font-size: 1.6rem;
+      color: #fde047;
+      line-height: 1.15;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .shop-name span {
+      background: #f97316;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: #0f172a;
+      font-weight: 800;
+    }
+    .shop-address { color: #cbd5e1; font-size: 0.75rem; font-weight: 500; margin-top: 7px; }
+    .card {
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 5px 14px rgba(15,23,42,0.07);
+      margin-bottom: 14px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+    }
+    .card-header {
+      padding: 11px 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      font-family: 'Baloo 2', cursive;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.3px;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-body { padding: 14px 16px; }
+    .label-sm {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+    }
+    .input-field {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      background: #fafafa;
+      transition: border 0.15s, box-shadow 0.15s;
+      outline: none;
+    }
+    .input-field:focus {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245,158,11,0.12);
+      background: #fff;
+    }
+    .flex-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .flex-1 { flex: 1; }
+    .price-tag {
+      background: #fff7cc;
+      border: 1.5px solid #facc15;
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+    .price-tag .prefix {
+      font-size: 0.66rem;
+      color: #b45309;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+    .price-tag input {
+      background: transparent;
+      border: none;
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #92400e;
+      width: 100%;
+      padding: 0;
+      font-family: 'Baloo 2', cursive;
+      outline: none;
+    }
+    .bag-selector { display: flex; gap: 6px; margin: 8px 0 4px; flex-wrap: wrap; }
+    .bag-btn {
+      flex: 1;
+      min-width: 74px;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 24px;
+      padding: 7px 0;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #334155;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .bag-btn.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #fff;
+    }
+    .note-extra {
+      background: #fff7ed;
+      padding: 7px 12px;
+      border-radius: 22px;
+      font-size: 0.72rem;
+      color: #c2410c;
+      font-weight: 600;
+      margin: 8px 0 2px;
+      line-height: 1.35;
+    }
+    .charge-group {
+      background: #fefce8;
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      border-left: 4px solid #f59e0b;
+    }
+    .charge-group-title {
+      font-weight: 800;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+      color: #b45309;
+    }
+    .charge-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px dashed #e2e8f0;
+      flex-wrap: wrap;
+    }
+    .charge-item:last-child { border-bottom: none; }
+    .charge-check { width: 19px; height: 19px; accent-color: #16a34a; }
+    .charge-name { flex: 1; font-size: 0.86rem; font-weight: 700; color: #1e293b; }
+    .charge-rate-input {
+      width: 82px;
+      padding: 6px 7px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      text-align: right;
+      background: #fff;
+    }
+    .charge-amount {
+      width: 88px;
+      text-align: right;
+      font-weight: 800;
+      font-family: 'Baloo 2', cursive;
+      color: #0f172a;
+      font-size: 0.92rem;
+    }
+    .preview-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    .preview-table td { padding: 7px 4px; border-bottom: 1px solid #e2e8f0; }
+    .preview-table td:last-child { text-align: right; font-weight: 700; }
+    .total-bar, .avg-bag-highlight {
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      margin-top: 12px;
+    }
+    .total-bar { background: #fef3c7; border: 1px solid #facc15; }
+    .avg-bag-highlight { background: #dcfce7; border: 1px solid #86efac; }
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .btn {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 40px;
+      padding: 12px 10px;
+      font-family: 'Baloo 2', cursive;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .btn-pdf { background: #b45309; border-color: #92400e; }
+    .btn-pdf2 { background: #047857; border-color: #065f46; }
+    .btn-both { grid-column: span 2; background: #111827; }
+    .btn-history { background: #1e3a8a; border-color: #1e3a8a; }
+    .btn-clear { background: #6b7280; border-color: #4b5563; }
+    .toast-msg {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.28);
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+      z-index: 999;
+    }
+    .toast-msg.show { opacity: 1; }
+    .app-footer {
+      text-align: center;
+      margin-top: 20px;
+      padding: 12px;
+      background: #1e293b;
+      border-radius: 20px;
+      color: #facc15;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    .eff-bag-note { font-size: 0.7rem; color: #2c6e2f; margin-left: 5px; font-weight: normal; }
+    hr { margin: 12px 0; border-color: #e2e8f0; }
+    .pdf-template {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      width: 820px;
+      background: white;
+      color: black;
+      font-family: 'Noto Sans', sans-serif;
+    }
+    .pdf-page { background: white; padding: 18px; width: 100%; }
+    .pdf-title-box { text-align: center; border: 1.8px solid #000; padding: 8px 10px; margin-bottom: 8px; background: white; }
+    .pdf-table { width: 100%; border-collapse: collapse; margin: 0; background: white; }
+    .pdf-table td, .pdf-table th { border: 1px solid #000; padding: 6px 7px; font-size: 11px; color: black; background: white; }
+    .pdf-table th { background: #f0f0f0; font-weight: 800; text-align: center; }
+    .section-head { background: #f5f5f5; font-weight: 800; text-align: center; padding: 6px; border: 1px solid #000; border-top: none; }
+    .small-note { font-size: 10px; line-height: 1.45; }
+    .pdf-logo-img { max-width: 80px; height: auto; display: block; margin: 0 auto; }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div class="shop-header">
+    <div class="shop-name">🌾 Arhatiya Calc <span>AMIT BABBER</span></div>
+    <div class="shop-address">AMIT BABBER TRADING COMPANY</div>
+  </div>
+  <!-- CROP + FARMER -->
+  <div class="card">
+    <div class="card-header">🌱 CROP DETAILS</div>
+    <div class="card-body">
+      <div class="flex-row">
+        <div class="flex-1">
+          <div class="label-sm">Select Crop</div>
+          <select id="cropSelect" class="input-field">
+            <option value="Wheat 2026" data-price="2585">🌾 Wheat 2026 — ₹2585/qtl</option>
+            <option value="Paddy" data-price="2389">🌿 Paddy — ₹2389/qtl</option>
+            <option value="Basmati" data-price="3000">🍚 Basmati — ₹3000/qtl</option>
+            <option value="Cotton" data-price="7000">🪡 Cotton — ₹7000/qtl</option>
+          </select>
+        </div>
+        <div class="flex-1">
+          <div class="label-sm">Farmer / Seller</div>
+          <input type="text" id="farmerName" class="input-field" placeholder="Enter farmer name" oninput="calculateAll()">
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- WEIGHT & BAGS -->
+  <div class="card">
+    <div class="card-header">⚖️ WEIGHT & BAGS</div>
+    <div class="card-body">
+      <div class="flex-row" style="margin-bottom: 8px;">
+        <div class="flex-1 price-tag">
+          <div class="prefix">₹ PRICE PER QTL</div>
+          <input type="number" id="pricePerQtl" value="2585" step="1" min="0" inputmode="numeric" oninput="calculateAll()">
+        </div>
+        <div class="flex-1 price-tag" style="background:#dcfce7; border-color:#86efac;">
+          <div class="prefix" style="color:#166534;">NO. OF BAGS</div>
+          <input type="number" id="numBags" value="1" min="1" step="1" inputmode="numeric" oninput="calculateAll()">
+        </div>
+      </div>
+      <div class="label-sm">Bag weight (kg)</div>
+      <div class="bag-selector" id="bagWeightGroup">
+        <div class="bag-btn active" data-bag="50">50 kg</div>
+        <div class="bag-btn" data-bag="40">40 kg</div>
+        <div class="bag-btn" data-bag="37.5">37.5 kg</div>
+        <div class="bag-btn" data-bag="35">35 kg</div>
+      </div>
+      <div style="margin-top: 10px;">
+        <div class="label-sm">Loose kg (extra)</div>
+        <input type="number" id="looseKg" class="input-field" value="0" min="0" step="0.1" inputmode="numeric" oninput="calculateAll()">
+      </div>
+      <div class="note-extra" id="extraBagNote">⚡ J-Form: Extra labour bag if loose kg ≥ half bag weight</div>
+    </div>
+  </div>
+
+  <!-- MANDI CHARGES (I-FORM: 3 separate labour items + commission + gaushalla) -->
+  <div class="card">
+    <div class="card-header">🧾 MANDI CHARGES (I-Form & J-Form)</div>
+    <div class="card-body">
+      <!-- I-FORM CHARGES GROUP -->
+      <div class="charge-group">
+        <div class="charge-group-title">📄 I-FORM CHARGES (added to total)</div>
+        <div class="charge-item">
+          <input type="checkbox" class="charge-check" id="chkCommission" checked onchange="calculateAll()">
+          <span class="charge-name">Commission @</span>
+          <input type="number" class="charge-rate-input" id="rateCommission" value="2.5" step="0.01" min="0" oninput="calculateAll()">
+          <span class="charge-amount" id="amtCommission">₹0</span>
+        </div>
+        <div class="charge-item">
+          <input type="checkbox" class="charge-check" id="chkLabourI" checked onchange="calculateAll()">
+          <span class="charge-name">Labour (handling) / bag</span>
+          <input type="number" class="charge-rate-input" id="rateLabourI" value="7.50" step="0.01" min="0" oninput="calculateAll()">
+          <span class="charge-amount" id="amtLabourI">₹0</span>
+        </div>
+        <div class="charge-item">
+          <input type="checkbox" class="charge-check" id="chkStitching" checked onchange="calculateAll()">
+          <span class="charge-name">Stitching / bag</span>
+          <input type="number" class="charge-rate-input" id="rateStitching" value="1.71" step="0.01" min="0" oninput="calculateAll()">
+          <span class="charge-amount" id="amtStitching">₹0</span>
+        </div>
+        <div class="charge-item">
+          <input type="checkbox" class="charge-check" id="chkLoading" checked onchange="calculateAll()">
+          <span class="charge-name">Loading / bag</span>
+          <input type="number" class="charge-rate-input" id="rateLoading" value="3.15" step="0.01" min="0" oninput="calculateAll()">
+          <span class="charge-amount" id="amtLoading">₹0</span>
+        </div>
+        <div class="charge-item">
+          <input type="checkbox" class="charge-check" id="chkGaushalla" onchange="calculateAll()">
+          <span class="charge-name">Gaushalla (%)</span>
+          <input type="number" class="charge-rate-input" id="rateGaushalla" value="0" step="0.01" min="0" oninput="calculateAll()">
+          <span class="charge-amount" id="amtGaushalla">₹0</span>
+        </div>
+        <div class="small-note" style="margin-top:5px;">* I-Form includes separate Labour, Stitching & Loading charges per bag.</div>
+      </div>
+
+      <!-- J-FORM DEDUCTION GROUP -->
+      <div class="charge-group" style="border-left-color:#16a34a;">
+        <div class="charge-group-title">📋 J-FORM DEDUCTION (subtracted from total)</div>
+        <div class="charge-item">
+          <input type="checkbox" class="charge-check" id="chkLabourJ" checked onchange="calculateAll()">
+          <span class="charge-name">Labour (Unloading + Cleaning)</span>
+          <div style="display: flex; gap: 5px; align-items: center;">
+            <input type="number" id="unloadingRate" class="charge-rate-input" value="2.55" step="0.01" placeholder="Unload" oninput="updateLabourJTotal(); calculateAll();">
+            <span>+</span>
+            <input type="number" id="cleaningRate" class="charge-rate-input" value="4.61" step="0.01" placeholder="Clean" oninput="updateLabourJTotal(); calculateAll();">
+            <span style="font-size:0.7rem;">= <span id="totalLabourJRate">7.16</span>/bag</span>
+          </div>
+          <span class="charge-amount" id="amtLabourJ">₹0</span>
+        </div>
+        <div class="small-note">⚡ Extra bag counted for J-Form if loose kg ≥ half bag weight. Effective bags: <strong id="effBagsDisplay">0</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- I-FORM PREVIEW -->
+  <div class="card">
+    <div class="card-header">📄 I-FORM (Sale Bill + Mandi Charges)</div>
+    <div class="card-body">
+      <table class="preview-table">
+        <tr><td style="font-weight:700;">Crop / Farmer</td><td id="dispCropFarmer">Wheat 2026 / —</td></tr>
+        <tr><td>Bags + Loose</td><td id="dispBags">1 bags + 0 kg</td></tr>
+        <tr><td>Weight (Qtl)</td><td id="dispQtl">0.00 Qtl</td></tr>
+        <tr><td>Price per Qtl</td><td id="dispPrice">₹2585.00</td></tr>
+        <tr><td>📦 Total Purchase Amt</td><td id="dispTotalAmt">₹0.00</td></tr>
+        <tr><td>➕ Commission</td><td id="dispComm">₹0.00</td></tr>
+        <tr><td>➕ Labour (Handling)</td><td id="dispLabourI">₹0.00</td></tr>
+        <tr><td>➕ Stitching</td><td id="dispStitching">₹0.00</td></tr>
+        <tr><td>➕ Loading</td><td id="dispLoading">₹0.00</td></tr>
+        <tr><td>➕ Gaushalla</td><td id="dispGau">₹0.00</td></tr>
+        <tr style="background:#fef9e3;"><td><strong>I-FORM Sub Total</strong></td><td id="iFormSubtotal">₹0.00</td></tr>
+        <tr><td>⭐ Average Rate / Bag (I-Form)</td><td id="avgIRate">₹0.00</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- J-FORM PREVIEW -->
+  <div class="card">
+    <div class="card-header">📋 J-FORM (Final Payment after Labour Deduction)</div>
+    <div class="card-body">
+      <table class="preview-table">
+        <tr><td>Crop / Farmer</td><td id="jCropFarmer">—</td></tr>
+        <tr><td>Total Purchase Amt</td><td id="jPurchaseAmt">₹0.00</td></tr>
+        <tr><td>➖ Labour Deduction (Unloading+Cleaning)</td><td id="jLabourDed">₹0.00</td></tr>
+        <tr style="background:#e0f2fe;"><td><strong>J-FORM FINAL PAYABLE</strong></td><td id="jFormTotal">₹0.00</td></tr>
+        <tr><td>⭐ Average Rate / Bag (J-Form)</td><td id="avgJRate">₹0.00</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- BUTTONS -->
+  <div class="btn-group">
+    <button class="btn btn-pdf" id="btnIForm">📄 I-Form PDF</button>
+    <button class="btn btn-pdf2" id="btnJForm">📋 J-Form PDF</button>
+    <button class="btn btn-both" id="btnBoth">⬇️ Both Forms</button>
+    <button class="btn btn-history" id="btnSaveHistory">💾 Save to History</button>
+    <button class="btn btn-clear" id="btnClearForm">🗑️ Clear Form</button>
+    <button class="btn btn-history" id="btnViewHistory">📜 View History</button>
+  </div>
+  <div class="app-footer">Amit Babber Trading Company | Contact: 9855600722</div>
+</div>
+<div class="toast-msg" id="toast">Ready</div>
+
+<!-- PDF I-FORM TEMPLATE (with 3 separate labour charges) -->
+<div id="pdfIFormTemplate" class="pdf-template">
+  <div class="pdf-page">
+    <div class="pdf-title-box"><div>FORM I (ਆਈ ਫਾਰਮ) - Sale Bill</div><div>Kacha Arhtiya</div></div>
+    <table class="pdf-table"><tr><td style="width:30%;"><img src="logo.png" class="pdf-logo-img" onerror="this.style.display='none'"></td><td><strong>AMIT BABBER TRADING CO.</strong><br/>Date: <span id="pdf1_date"></span><br/>Farmer: <span id="pdf1_farmer"></span></td></tr></table>
+    <div class="section-head">Transaction Details</div>
+    <table class="pdf-table"><tr><th>Commodity</th><th>Bags+kg</th><th>Weight (Qtl)</th><th>Rate/Qtl</th><th>Total Amt</th></tr>
+    <tr><td id="pdf1_crop">—</td><td id="pdf1_bags">—</td><td id="pdf1_qtl">—</td><td id="pdf1_rate">—</td><td id="pdf1_totalAmt">—</td></tr></table>
+    <div class="section-head">I-Form Mandi Charges</div>
+    <table class="pdf-table"><tr><th>Charge</th><th>Rate</th><th>Amount</th></tr>
+    <tr><td>Commission</td><td id="pdf1_rComm">—</td><td id="pdf1_aComm">—</td></tr>
+    <tr><td>Labour (Handling)</td><td id="pdf1_rLabourI">—</td><td id="pdf1_aLabourI">—</td></tr>
+    <tr><td>Stitching</td><td id="pdf1_rStitch">—</td><td id="pdf1_aStitch">—</td></tr>
+    <tr><td>Loading</td><td id="pdf1_rLoad">—</td><td id="pdf1_aLoad">—</td></tr>
+    <tr><td>Gaushalla</td><td id="pdf1_rGau">—</td><td id="pdf1_aGau">—</td></tr>
+    <tr style="font-weight:800;"><td colspan="2">Total Charges</td><td id="pdf1_tCharges">—</td></tr></table>
+    <table class="pdf-table"><tr><td><strong>I-Form Sub Total: ₹<span id="pdf1_subTotal"></span></strong></td><td><strong>Avg Rate/Bag: ₹<span id="pdf1_avgRate"></span></strong></td></tr></table>
+    <div class="small-note">Signature of Arhtiya</div>
+  </div>
+</div>
+
+<!-- PDF J-FORM TEMPLATE (unchanged) -->
+<div id="pdfJFormTemplate" class="pdf-template">
+  <div class="pdf-page">
+    <div class="pdf-title-box"><div>FORM J (ਜੇ ਫਾਰਮ) - Final Payment Bill</div></div>
+    <table class="pdf-table"><tr><td style="width:40%;"><img src="logo.png" class="pdf-logo-img" onerror="this.style.display='none'"></td><td><strong>AMIT BABBER TRADING CO.</strong><br/>Farmer: <span id="pdf2_farmer"></span><br/>Crop: <span id="pdf2_crop"></span><br/>Date: <span id="pdf2_date"></span></td></tr></table>
+    <div class="section-head">Purchase Summary</div>
+    <table class="pdf-table"><tr><th>Bags + Loose</th><th>Weight (Qtl)</th><th>Rate/Qtl</th><th>Purchase Amt</th></tr>
+    <tr><td id="pdf2_bags">—</td><td id="pdf2_qtl">—</td><td id="pdf2_rate">—</td><td id="pdf2_subTotal">—</td></tr></table>
+    <div class="section-head">J-Form Labour Deduction</div>
+    <table class="pdf-table"><tr><th>Labour (Unloading+Cleaning)</th><th>Effective Bags</th><th>Deduction Amt</th></tr>
+    <tr><td>₹<span id="pdf2_rLabour"></span>/bag</td><td id="pdf2_effBags">—</td><td>₹<span id="pdf2_aLabour"></span></td></tr>
+    <tr style="font-weight:800;"><td colspan="2">Final J-Form Payable</td><td>₹<span id="pdf2_total"></span></td></tr></table>
+    <table class="pdf-table"><tr><td><strong>Average Rate / Bag: ₹<span id="pdf2_avgRate"></span></strong></td></tr></table>
+    <div class="small-note">Seller Signature</div>
+  </div>
+</div>
+
+<script>
+  let currentBagWeight = 50;
+  const CROP_PRICES = { "Wheat 2026": 2585, "Paddy": 2389, "Basmati": 3000, "Cotton": 7000 };
+  const cropSelect = document.getElementById('cropSelect');
+  const priceInput = document.getElementById('pricePerQtl');
+  const numBags = document.getElementById('numBags');
+  const looseKg = document.getElementById('looseKg');
+
+  function updateLabourJTotal() {
+    const unload = parseFloat(document.getElementById('unloadingRate').value) || 0;
+    const clean = parseFloat(document.getElementById('cleaningRate').value) || 0;
+    document.getElementById('totalLabourJRate').innerText = (unload + clean).toFixed(2);
+    calculateAll();
+  }
+  window.updateLabourJTotal = updateLabourJTotal;
+
+  document.querySelectorAll('.bag-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      currentBagWeight = parseFloat(this.getAttribute('data-bag'));
+      document.querySelectorAll('.bag-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      calculateAll();
+    });
+  });
+  cropSelect.addEventListener('change', function() {
+    priceInput.value = CROP_PRICES[this.value] || 2585;
+    calculateAll();
+  });
+
+  function val(id) { return parseFloat(document.getElementById(id).value) || 0; }
+  function chk(id) { return document.getElementById(id).checked; }
+  function setText(id, value) { const el = document.getElementById(id); if(el) el.textContent = value; }
+
+  window.calculateAll = function() {
+    const crop = cropSelect.value;
+    const farmer = document.getElementById('farmerName').value || '—';
+    const price = val('pricePerQtl');
+    let bags = val('numBags');
+    if (bags < 1) bags = 1;
+    const loose = val('looseKg');
+    const totalKg = (bags * currentBagWeight) + loose;
+    const totalQtl = totalKg / 100;
+    const baseAmt = totalQtl * price;
+
+    // I-FORM CHARGES (4 items: Commission, LabourI, Stitching, Loading, Gaushalla)
+    const commRate = chk('chkCommission') ? val('rateCommission') : 0;
+    const commissionAmt = (baseAmt * commRate) / 100;
+    const labourIRate = chk('chkLabourI') ? val('rateLabourI') : 0;
+    const labourIAmt = labourIRate * bags;
+    const stitchRate = chk('chkStitching') ? val('rateStitching') : 0;
+    const stitchAmt = stitchRate * bags;
+    const loadRate = chk('chkLoading') ? val('rateLoading') : 0;
+    const loadAmt = loadRate * bags;
+    const gauRate = chk('chkGaushalla') ? val('rateGaushalla') : 0;
+    const gauAmt = (baseAmt * gauRate) / 100;
+    const iFormChargesTotal = commissionAmt + labourIAmt + stitchAmt + loadAmt + gauAmt;
+    const iFormSubtotal = baseAmt + iFormChargesTotal;
+    const avgIRate = bags > 0 ? iFormSubtotal / bags : 0;
+
+    // J-FORM DEDUCTION
+    const unloading = val('unloadingRate');
+    const cleaning = val('cleaningRate');
+    const labourJRate = unloading + cleaning;
+    const halfBagThreshold = currentBagWeight / 2;
+    const extraBagFlag = (loose >= halfBagThreshold) ? 1 : 0;
+    const effBagsJ = bags + extraBagFlag;
+    const labourJAmt = (chk('chkLabourJ') ? labourJRate * effBagsJ : 0);
+    const jFormTotal = baseAmt - labourJAmt;
+    const avgJRate = bags > 0 ? jFormTotal / bags : 0;
+
+    // Update UI previews
+    setText('dispCropFarmer', `${crop} / ${farmer}`);
+    setText('dispBags', `${bags} bags + ${loose} kg`);
+    setText('dispQtl', totalQtl.toFixed(2) + ' Qtl');
+    setText('dispPrice', '₹' + price.toFixed(2));
+    setText('dispTotalAmt', '₹' + baseAmt.toFixed(2));
+    setText('dispComm', '₹' + commissionAmt.toFixed(2));
+    setText('dispLabourI', '₹' + labourIAmt.toFixed(2));
+    setText('dispStitching', '₹' + stitchAmt.toFixed(2));
+    setText('dispLoading', '₹' + loadAmt.toFixed(2));
+    setText('dispGau', '₹' + gauAmt.toFixed(2));
+    setText('iFormSubtotal', '₹' + iFormSubtotal.toFixed(2));
+    setText('avgIRate', '₹' + avgIRate.toFixed(2));
+    setText('amtCommission', '₹' + commissionAmt.toFixed(2));
+    setText('amtLabourI', '₹' + labourIAmt.toFixed(2));
+    setText('amtStitching', '₹' + stitchAmt.toFixed(2));
+    setText('amtLoading', '₹' + loadAmt.toFixed(2));
+    setText('amtGaushalla', '₹' + gauAmt.toFixed(2));
+    setText('amtLabourJ', '₹' + labourJAmt.toFixed(2));
+    setText('effBagsDisplay', effBagsJ);
+    document.getElementById('jCropFarmer').innerText = `${crop} / ${farmer}`;
+    setText('jPurchaseAmt', '₹' + baseAmt.toFixed(2));
+    setText('jLabourDed', '₹' + labourJAmt.toFixed(2));
+    setText('jFormTotal', '₹' + jFormTotal.toFixed(2));
+    setText('avgJRate', '₹' + avgJRate.toFixed(2));
+
+    window._lastState = {
+      farmer, crop, bags, loose, bagWeight: currentBagWeight, totalQtl, price, baseAmt,
+      iForm: { commissionAmt, labourIAmt, stitchAmt, loadAmt, gauAmt, iFormChargesTotal, iFormSubtotal, avgIRate, commRate, labourIRate, stitchRate, loadRate, gauRate },
+      jForm: { labourJRate, labourJAmt, jFormTotal, avgJRate, effBagsJ, unloading, cleaning }
+    };
+  };
+
+  async function generatePDF(templateId, state, filenamePrefix, type) {
+    const original = document.getElementById(templateId);
+    if (!original) return;
+    const clone = original.cloneNode(true);
+    clone.style.position = 'fixed';
+    clone.style.left = '0';
+    clone.style.top = '0';
+    clone.style.width = '820px';
+    clone.style.backgroundColor = '#ffffff';
+    clone.style.zIndex = '99999';
+    clone.style.display = 'block';
+    const d = new Date().toLocaleDateString('en-IN');
+    if (type === 'I') {
+      clone.querySelector('#pdf1_date').innerText = d;
+      clone.querySelector('#pdf1_farmer').innerText = state.farmer || '—';
+      clone.querySelector('#pdf1_crop').innerText = state.crop;
+      clone.querySelector('#pdf1_bags').innerText = `${state.bags} bags + ${state.loose} kg (${state.bagWeight}kg)`;
+      clone.querySelector('#pdf1_qtl').innerText = state.totalQtl.toFixed(2) + ' Qtl';
+      clone.querySelector('#pdf1_rate').innerText = '₹' + state.price.toFixed(2);
+      clone.querySelector('#pdf1_totalAmt').innerText = '₹' + state.baseAmt.toFixed(2);
+      clone.querySelector('#pdf1_rComm').innerText = state.iForm.commRate + '%';
+      clone.querySelector('#pdf1_aComm').innerText = '₹' + state.iForm.commissionAmt.toFixed(2);
+      clone.querySelector('#pdf1_rLabourI').innerText = '₹' + state.iForm.labourIRate.toFixed(2) + '/bag';
+      clone.querySelector('#pdf1_aLabourI').innerText = '₹' + state.iForm.labourIAmt.toFixed(2);
+      clone.querySelector('#pdf1_rStitch').innerText = '₹' + state.iForm.stitchRate.toFixed(2) + '/bag';
+      clone.querySelector('#pdf1_aStitch').innerText = '₹' + state.iForm.stitchAmt.toFixed(2);
+      clone.querySelector('#pdf1_rLoad').innerText = '₹' + state.iForm.loadRate.toFixed(2) + '/bag';
+      clone.querySelector('#pdf1_aLoad').innerText = '₹' + state.iForm.loadAmt.toFixed(2);
+      const gauRateElem = clone.querySelector('#pdf1_rGau');
+      if (gauRateElem) gauRateElem.innerText = state.iForm.gauRate > 0 ? state.iForm.gauRate + '%' : '—';
+      clone.querySelector('#pdf1_aGau').innerText = '₹' + state.iForm.gauAmt.toFixed(2);
+      clone.querySelector('#pdf1_tCharges').innerText = '₹' + state.iForm.iFormChargesTotal.toFixed(2);
+      clone.querySelector('#pdf1_subTotal').innerText = state.iForm.iFormSubtotal.toFixed(2);
+      clone.querySelector('#pdf1_avgRate').innerText = state.iForm.avgIRate.toFixed(2);
+    } else {
+      clone.querySelector('#pdf2_date').innerText = d;
+      clone.querySelector('#pdf2_farmer').innerText = state.farmer;
+      clone.querySelector('#pdf2_crop').innerText = state.crop;
+      clone.querySelector('#pdf2_bags').innerText = `${state.bags} bags + ${state.loose} kg`;
+      clone.querySelector('#pdf2_qtl').innerText = state.totalQtl.toFixed(2) + ' Qtl';
+      clone.querySelector('#pdf2_rate').innerText = '₹' + state.price.toFixed(2);
+      clone.querySelector('#pdf2_subTotal').innerText = '₹' + state.baseAmt.toFixed(2);
+      clone.querySelector('#pdf2_rLabour').innerText = state.jForm.labourJRate.toFixed(2);
+      clone.querySelector('#pdf2_effBags').innerText = state.jForm.effBagsJ;
+      clone.querySelector('#pdf2_aLabour').innerText = '₹' + state.jForm.labourJAmt.toFixed(2);
+      clone.querySelector('#pdf2_total').innerText = state.jForm.jFormTotal.toFixed(2);
+      clone.querySelector('#pdf2_avgRate').innerText = state.jForm.avgJRate.toFixed(2);
+    }
+    document.body.appendChild(clone);
+    await new Promise(r => setTimeout(r, 300));
+    try {
+      const canvas = await html2canvas(clone, { scale: 3, backgroundColor: '#ffffff', logging: false });
+      const imgData = canvas.toDataURL('image/png');
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+      const imgWidth = 210;
+      const pageHeight = 297;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      let position = 0;
+      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+      let heightLeft = imgHeight - pageHeight;
+      while (heightLeft > 0) {
+        position = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+      }
+      pdf.save(`${type}-Form_${state.farmer.replace(/\s/g, '_')}_${state.crop.replace(/\s/g, '_')}.pdf`);
+      showToast(`✅ ${type}-Form PDF saved`);
+    } catch (err) {
+      showToast('❌ PDF failed');
+    } finally {
+      if (clone.parentNode) clone.parentNode.removeChild(clone);
+    }
+  }
+
+  function saveToHistory() {
+    const s = window._lastState;
+    if (!s || s.bags < 1) { showToast('⚠️ Enter at least 1 bag'); return; }
+    if (!s.farmer || s.farmer === '—') { showToast('⚠️ Enter farmer name'); return; }
+    const history = JSON.parse(localStorage.getItem('mandiHistory') || '[]');
+    history.unshift({ id: Date.now(), timestamp: new Date().toLocaleString(), farmer: s.farmer, crop: s.crop, bags: s.bags, loose: s.loose, bagWeight: s.bagWeight, totalQtl: s.totalQtl, price: s.price, baseAmt: s.baseAmt, labourJDeduction: s.jForm.labourJAmt, jFormTotal: s.jForm.jFormTotal, labourJRate: s.jForm.labourJRate });
+    localStorage.setItem('mandiHistory', JSON.stringify(history));
+    showToast(`💾 Saved ${s.farmer}`);
+  }
+
+  function clearForm() {
+    cropSelect.value = 'Wheat 2026';
+    priceInput.value = 2585;
+    numBags.value = 1;
+    looseKg.value = 0;
+    currentBagWeight = 50;
+    document.querySelectorAll('.bag-btn').forEach(btn => btn.getAttribute('data-bag') == 50 ? btn.classList.add('active') : btn.classList.remove('active'));
+    document.getElementById('farmerName').value = '';
+    document.getElementById('chkCommission').checked = true;
+    document.getElementById('chkLabourI').checked = true;
+    document.getElementById('chkStitching').checked = true;
+    document.getElementById('chkLoading').checked = true;
+    document.getElementById('chkLabourJ').checked = true;
+    document.getElementById('chkGaushalla').checked = false;
+    document.getElementById('rateCommission').value = 2.5;
+    document.getElementById('rateLabourI').value = 7.50;
+    document.getElementById('rateStitching').value = 1.71;
+    document.getElementById('rateLoading').value = 3.15;
+    document.getElementById('unloadingRate').value = 2.55;
+    document.getElementById('cleaningRate').value = 4.61;
+    document.getElementById('rateGaushalla').value = 0;
+    updateLabourJTotal();
+    calculateAll();
+    showToast('Form cleared');
+  }
+
+  function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2000); }
+  window.downloadIFormPDF = async () => { calculateAll(); if(window._lastState?.bags) await generatePDF('pdfIFormTemplate', window._lastState, 'I-Form', 'I'); else showToast('Enter details'); };
+  window.downloadJFormPDF = async () => { calculateAll(); if(window._lastState?.bags) await generatePDF('pdfJFormTemplate', window._lastState, 'J-Form', 'J'); else showToast('Enter details'); };
+  window.downloadBothPDF = async () => { await window.downloadIFormPDF(); setTimeout(async () => { await window.downloadJFormPDF(); }, 500); };
+  document.getElementById('btnIForm').addEventListener('click', window.downloadIFormPDF);
+  document.getElementById('btnJForm').addEventListener('click', window.downloadJFormPDF);
+  document.getElementById('btnBoth').addEventListener('click', window.downloadBothPDF);
+  document.getElementById('btnSaveHistory').addEventListener('click', saveToHistory);
+  document.getElementById('btnClearForm').addEventListener('click', clearForm);
+  document.getElementById('btnViewHistory').addEventListener('click', () => window.open('history.html', '_blank'));
+  calculateAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover" />
+  <title>Farmer Transaction History • AMIT BABBER</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Noto Sans', sans-serif;
+      background: #f1f5f9;
+      padding: 16px;
+      color: #0f172a;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: linear-gradient(145deg, #0f172a, #1e293b);
+      border-radius: 28px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+
+    .header h1 {
+      font-family: 'Baloo 2', cursive;
+      font-size: 1.5rem;
+      color: #fde047;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      border: none;
+      padding: 10px 16px;
+      border-radius: 60px;
+      font-weight: 700;
+      font-family: 'Baloo 2', cursive;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f97316;
+      color: #0f172a;
+    }
+
+    .btn-back { background: #f97316; color: #0f172a; text-decoration: none; }
+    .btn-csv { background: #16a34a; color: white; }
+    .btn-batch { background: #2563eb; color: white; }
+    .btn-clear { background: #dc2626; color: white; }
+    .btn-delete-selected { background: #ea580c; color: white; }
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
+    .btn:active { transform: translateY(1px); }
+
+    .search-bar {
+      background: white;
+      border-radius: 60px;
+      padding: 5px 16px 5px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .search-bar input {
+      flex: 1;
+      padding: 14px 0;
+      border: none;
+      font-size: 0.95rem;
+      outline: none;
+      background: transparent;
+    }
+    .search-bar span { font-size: 1.2rem; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: white;
+      padding: 16px 12px;
+      border-radius: 24px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      border: 1px solid #e2e8f0;
+    }
+    .stat-card span:first-child {
+      font-size: 0.75rem;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+    .stat-card span:last-child {
+      font-size: 1.6rem;
+      font-weight: 800;
+      display: block;
+      margin-top: 8px;
+      color: #0f172a;
+    }
+
+    .table-wrapper {
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid #e2e8f0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      min-width: 800px;
+    }
+    th, td {
+      padding: 14px 12px;
+      text-align: left;
+      border-bottom: 1px solid #eef2f6;
+      vertical-align: middle;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 800;
+      color: #1e293b;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    tr:hover { background: #fefce8; }
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-pdf-small, .btn-pdf-small-j, .delete-btn {
+      border: none;
+      padding: 6px 12px;
+      border-radius: 40px;
+      cursor: pointer;
+      font-size: 0.7rem;
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+    .btn-pdf-small { background: #b45309; color: white; }
+    .btn-pdf-small-j { background: #047857; color: white; }
+    .delete-btn { background: #ef4444; color: white; }
+    .btn-pdf-small:hover, .btn-pdf-small-j:hover, .delete-btn:hover { transform: scale(1.02); opacity: 0.9; }
+
+    .empty-msg {
+      text-align: center;
+      padding: 48px 20px;
+      color: #64748b;
+      font-size: 0.9rem;
+    }
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: #f97316;
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 60px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+      z-index: 999;
+      white-space: nowrap;
+    }
+    .toast-msg.show { opacity: 1; }
+
+    @media (max-width: 700px) {
+      body { padding: 12px; }
+      .header { flex-direction: column; align-items: stretch; text-align: center; border-radius: 24px; }
+      .header-buttons { justify-content: center; }
+      .btn { padding: 8px 14px; font-size: 0.75rem; }
+      .stat-card span:last-child { font-size: 1.3rem; }
+      th, td { padding: 10px 8px; font-size: 0.7rem; }
+      .action-buttons { gap: 5px; }
+      .btn-pdf-small, .btn-pdf-small-j, .delete-btn { padding: 5px 10px; font-size: 0.65rem; }
+      .search-bar { padding: 4px 16px 4px 18px; }
+      .search-bar input { padding: 10px 0; font-size: 0.85rem; }
+    }
+
+    @media (max-width: 480px) {
+      .stats { grid-template-columns: 1fr; gap: 10px; }
+      .stat-card { padding: 12px; }
+    }
+
+    /* PDF TEMPLATES - EXACT STRUCTURE AS MAIN CALCULATOR */
+    .pdf-template {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      width: 820px;
+      background: white;
+      font-family: 'Noto Sans', sans-serif;
+    }
+    .pdf-page { background: white; padding: 18px; width: 100%; }
+    .pdf-title-box { text-align: center; border: 1.8px solid #000; padding: 8px 10px; margin-bottom: 8px; background: white; }
+    .pdf-table { width: 100%; border-collapse: collapse; background: white; }
+    .pdf-table td, .pdf-table th { border: 1px solid #000; padding: 6px 7px; font-size: 11px; color: black; background: white; }
+    .pdf-table th { background: #f0f0f0; font-weight: 800; text-align: center; }
+    .section-head { background: #f5f5f5; font-weight: 800; text-align: center; padding: 6px; border: 1px solid #000; border-top: none; }
+    .pdf-logo-img { max-width: 80px; height: auto; display: block; margin: 0 auto; }
+    .small-note { font-size: 10px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>📜 Farmer Transaction History</h1>
+    <div class="header-buttons">
+      <a href="index.html" class="btn btn-back">← Back</a>
+      <button class="btn btn-csv" id="exportCsvBtn">📎 CSV</button>
+      <button class="btn btn-batch" id="batchIFormBtn">📦 Batch I-Forms</button>
+      <button class="btn btn-batch" id="batchJFormBtn">📦 Batch J-Forms</button>
+      <button class="btn btn-delete-selected" id="deleteSelectedBtn">🗑️ Delete Selected</button>
+      <button class="btn btn-clear" id="clearAllBtn">⚠️ Clear All</button>
+    </div>
+  </div>
+
+  <div class="search-bar">
+    <span>🔍</span>
+    <input type="text" id="searchInput" placeholder="Search by farmer name or crop..." />
+  </div>
+
+  <div class="stats" id="statsPanel">
+    <div class="stat-card"><span>Total Transactions</span><span id="totalCount">0</span></div>
+    <div class="stat-card"><span>Unique Farmers</span><span id="uniqueFarmers">0</span></div>
+    <div class="stat-card"><span>Total J-Form Payable</span><span id="totalJAmount">₹0</span></div>
+  </div>
+
+  <div class="table-wrapper">
+    <table id="historyTable">
+      <thead>
+        <tr>
+          <th style="width:35px"><input type="checkbox" id="selectAllCheckbox"></th>
+          <th>Date & Time</th>
+          <th>Farmer</th>
+          <th>Crop</th>
+          <th>Bags + Loose</th>
+          <th>Weight (Qtl)</th>
+          <th>Purchase Amt</th>
+          <th>J-Form Deduction</th>
+          <th>J-Form Payable</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="historyBody">
+        <tr><td colspan="10" class="empty-msg">✨ No records found. Save from calculator first.✨</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<div id="toast" class="toast-msg">Ready</div>
+
+<!-- PDF I-FORM - MATCHES MAIN CALCULATOR EXACTLY -->
+<div id="pdfIFormTemplate" class="pdf-template">
+  <div class="pdf-page">
+    <div class="pdf-title-box">
+      <div>FORM I (ਆਈ ਫਾਰਮ) - Sale Bill</div>
+      <div>Kacha Arhtiya</div>
+    </div>
+    <table class="pdf-table">
+      <tr><td style="width:30%; text-align:center;"><img src="logo.png" class="pdf-logo-img" onerror="this.style.display='none'; this.parentElement.innerHTML='<div style=\'font-size:18px;\'>🌾 AB</div>'"></td>
+        <td style="width:70%;"><table class="pdf-table"><tr><th colspan="2">Kacha Arhtiya Particulars</th></tr>
+        <tr><td style="width:50%;"><strong>Firm Name:</strong> AMIT BABBER TRADING COMPANY</td><td style="width:50%;"><strong>Date:</strong> <span id="pdf1_date"></span></td></tr>
+        <tr><td colspan="2"><strong>Contact:</strong> 9855600722</td></tr>
+        </table></td>
+      </tr>
+    </table>
+    <div class="section-head">Transaction Details</div>
+    <table class="pdf-table">
+      <tr><th>Commodity</th><th>Bags + Loose</th><th>Weight (Qtl)</th><th>Rate/Qtl</th><th>Total Amt</th></tr>
+      <tr><td id="pdf1_commodity">—</td><td id="pdf1_bags">—</td><td id="pdf1_qtl">—</td><td id="pdf1_rate">—</td><td id="pdf1_totalAmt">—</td></tr>
+    </table>
+    <div class="section-head">I-Form Mandi Charges</div>
+    <table class="pdf-table">
+      <tr><th>Charge</th><th>Rate</th><th>Amount</th></tr>
+      <tr><td>Commission</td><td id="pdf1_rComm">—</td><td id="pdf1_aComm">—</td></tr>
+      <tr><td>Labour (Handling)</td><td id="pdf1_rLabourI">—</td><td id="pdf1_aLabourI">—</td></tr>
+      <tr><td>Stitching</td><td id="pdf1_rStitch">—</td><td id="pdf1_aStitch">—</td></tr>
+      <tr><td>Loading</td><td id="pdf1_rLoad">—</td><td id="pdf1_aLoad">—</td></tr>
+      <tr><td>Gaushalla</td><td id="pdf1_rGau">—</td><td id="pdf1_aGau">—</td></tr>
+      <tr style="font-weight:800;"><td colspan="2">Total Charges</td><td id="pdf1_tCharges">—</td></tr>
+    </table>
+    <table class="pdf-table">
+      <tr><td style="width:50%;"><strong>I-Form Sub Total: ₹<span id="pdf1_subTotal"></span></strong></td>
+      <td style="width:50%;"><strong>Avg Rate/Bag: ₹<span id="pdf1_avgRate"></span></strong></td></tr>
+    </table>
+    <div class="small-note">Signature of Arhtiya</div>
+  </div>
+</div>
+
+<!-- PDF J-FORM - MATCHES MAIN CALCULATOR EXACTLY -->
+<div id="pdfJFormTemplate" class="pdf-template">
+  <div class="pdf-page">
+    <div class="pdf-title-box"><div>FORM J (ਜੇ ਫਾਰਮ) - Final Payment Bill</div></div>
+    <table class="pdf-table">
+      <tr><td style="width:40%; text-align:center;"><img src="logo.png" class="pdf-logo-img" onerror="this.style.display='none'"></td>
+      <td style="width:60%;"><table style="width:100%">
+        <tr><td style="width:40%;"><strong>Firm:</strong> AMIT BABBER TRADING CO.</td><td style="width:60%;"><strong>Date:</strong> <span id="pdf2_date"></span></td></tr>
+        <tr><td colspan="2"><strong>Farmer:</strong> <span id="pdf2_farmer"></span></td></tr>
+        <tr><td colspan="2"><strong>Crop:</strong> <span id="pdf2_crop"></span></td></tr>
+      </table></td></tr>
+    </table>
+    <div class="section-head">Purchase Summary</div>
+    <table class="pdf-table">
+      <tr><th>Bags + Loose</th><th>Weight (Qtl)</th><th>Rate/Qtl</th><th>Total Amt</th></tr>
+      <tr><td id="pdf2_bags">—</td><td id="pdf2_qtl">—</td><td>₹<span id="pdf2_rate"></span></td><td>₹<span id="pdf2_subTotal"></span></td></tr>
+    </table>
+    <div class="section-head">J-Form Labour Deduction</div>
+    <table class="pdf-table">
+      <tr><th>Labour (Unloading+Cleaning)</th><th>Effective Bags</th><th>Deduction Amt</th></tr>
+      <tr><td>₹<span id="pdf2_rLabour"></span>/bag</td><td id="pdf2_effBags">—</td><td>₹<span id="pdf2_aLabour"></span></td></tr>
+      <tr style="font-weight:800;"><td colspan="2">Final J-Form Payable</td><td>₹<span id="pdf2_total"></span></td></tr>
+    </table>
+    <table class="pdf-table">
+      <tr><td><strong>Average Rate / Bag: ₹<span id="pdf2_avgRate"></span></strong></td><td></td></tr>
+    </table>
+    <div class="small-note">Seller Signature</div>
+  </div>
+</div>
+
+<script>
+  let allRecords = [];
+  let filteredRecords = [];
+
+  // Default rates (should match main calculator)
+  const DEFAULT_RATES = {
+    commissionRate: 2.5,
+    labourIRate: 7.50,
+    stitchingRate: 1.71,
+    loadingRate: 3.15,
+    gaushallaRate: 0,
+    unloadingRate: 2.55,
+    cleaningRate: 4.61
+  };
+
+  function loadHistory() {
+    const stored = localStorage.getItem('mandiHistory');
+    allRecords = stored ? JSON.parse(stored) : [];
+    applyFilter();
+  }
+
+  function applyFilter() {
+    const term = document.getElementById('searchInput').value.toLowerCase();
+    filteredRecords = allRecords.filter(r => 
+      (r.farmer && r.farmer.toLowerCase().includes(term)) || 
+      (r.crop && r.crop.toLowerCase().includes(term))
+    );
+    renderTable();
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('historyBody');
+    if (filteredRecords.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="10" class="empty-msg">📭 No matching records found.</td></tr>`;
+      updateStats();
+      return;
+    }
+    let html = '';
+    filteredRecords.forEach(record => {
+      const bagsDisplay = `${record.bags} bags + ${record.loose || 0} kg`;
+      html += `<tr>
+        <td><input type="checkbox" class="row-select" data-id="${record.id}"></td>
+        <td>${escapeHtml(record.timestamp)}</td>
+        <td><strong>${escapeHtml(record.farmer)}</strong></td>
+        <td>${escapeHtml(record.crop)}</td>
+        <td>${bagsDisplay}</td>
+        <td>${(record.totalQtl || 0).toFixed(2)}</td>
+        <td>₹${(record.baseAmt || record.totalAmount || 0).toFixed(2)}</td>
+        <td>₹${(record.labourDeduction || 0).toFixed(2)}</td>
+        <td><strong>₹${(record.jFormTotal || 0).toFixed(2)}</strong></td>
+        <td class="action-buttons">
+          <button class="btn-pdf-small" data-id="${record.id}" data-type="I">📄 I-Form</button>
+          <button class="btn-pdf-small btn-pdf-small-j" data-id="${record.id}" data-type="J">📋 J-Form</button>
+          <button class="delete-btn" data-id="${record.id}">🗑️</button>
+        </td>
+      </tr>`;
+    });
+    tbody.innerHTML = html;
+    updateStats();
+    attachRowEvents();
+  }
+
+  function attachRowEvents() {
+    document.querySelectorAll('.btn-pdf-small').forEach(btn => {
+      btn.removeEventListener('click', handlePdfClick);
+      btn.addEventListener('click', handlePdfClick);
+    });
+    document.querySelectorAll('.delete-btn').forEach(btn => {
+      btn.removeEventListener('click', handleDeleteClick);
+      btn.addEventListener('click', handleDeleteClick);
+    });
+    const selectAll = document.getElementById('selectAllCheckbox');
+    if (selectAll) {
+      selectAll.onchange = (e) => {
+        document.querySelectorAll('.row-select').forEach(cb => cb.checked = e.target.checked);
+      };
+    }
+  }
+
+  async function handlePdfClick(e) {
+    const btn = e.currentTarget;
+    const id = parseInt(btn.getAttribute('data-id'));
+    const type = btn.getAttribute('data-type');
+    const record = allRecords.find(r => r.id === id);
+    if (record) await generateSinglePDF(record, type);
+  }
+
+  function handleDeleteClick(e) {
+    const id = parseInt(e.currentTarget.getAttribute('data-id'));
+    if (confirm('Delete this record?')) {
+      allRecords = allRecords.filter(r => r.id !== id);
+      localStorage.setItem('mandiHistory', JSON.stringify(allRecords));
+      loadHistory();
+      showToast('🗑️ Record deleted');
+    }
+  }
+
+  function updateStats() {
+    document.getElementById('totalCount').innerText = allRecords.length;
+    document.getElementById('uniqueFarmers').innerText = new Set(allRecords.map(r => r.farmer)).size;
+    const totalJ = allRecords.reduce((sum, r) => sum + (r.jFormTotal || 0), 0);
+    document.getElementById('totalJAmount').innerHTML = `₹${totalJ.toFixed(2)}`;
+  }
+
+  async function generateSinglePDF(record, type) {
+    showToast(`Generating ${type}-Form...`);
+    const templateId = type === 'I' ? 'pdfIFormTemplate' : 'pdfJFormTemplate';
+    const original = document.getElementById(templateId);
+    if (!original) return;
+    const clone = original.cloneNode(true);
+    clone.style.position = 'fixed';
+    clone.style.left = '0';
+    clone.style.top = '0';
+    clone.style.width = '820px';
+    clone.style.backgroundColor = '#ffffff';
+    clone.style.zIndex = '99999';
+    clone.style.display = 'block';
+    
+    const d = new Date(record.timestamp).toLocaleDateString('en-IN');
+    const bags = record.bags;
+    const loose = record.loose || 0;
+    const bagWeight = record.bagWeight || 50;
+    const totalQtl = record.totalQtl;
+    const price = record.price;
+    const baseAmt = record.baseAmt || record.totalAmount;
+    
+    // Retrieve saved rates or use defaults
+    const commRate = record.commissionRate ?? DEFAULT_RATES.commissionRate;
+    const labourIRate = record.labourIRate ?? DEFAULT_RATES.labourIRate;
+    const stitchRate = record.stitchingRate ?? DEFAULT_RATES.stitchingRate;
+    const loadRate = record.loadingRate ?? DEFAULT_RATES.loadingRate;
+    const gauRate = record.gaushallaRate ?? DEFAULT_RATES.gaushallaRate;
+    const unloadingRate = record.unloadingRate ?? DEFAULT_RATES.unloadingRate;
+    const cleaningRate = record.cleaningRate ?? DEFAULT_RATES.cleaningRate;
+    const labourJRate = unloadingRate + cleaningRate;
+
+    if (type === 'I') {
+      const commissionAmt = (baseAmt * commRate) / 100;
+      const labourIAmt = labourIRate * bags;
+      const stitchAmt = stitchRate * bags;
+      const loadAmt = loadRate * bags;
+      const gauAmt = (baseAmt * gauRate) / 100;
+      const totalCharges = commissionAmt + labourIAmt + stitchAmt + loadAmt + gauAmt;
+      const subTotal = baseAmt + totalCharges;
+      const avgRate = bags > 0 ? subTotal / bags : 0;
+      
+      clone.querySelector('#pdf1_date').innerText = d;
+      clone.querySelector('#pdf1_commodity').innerText = `${record.crop} (${bagWeight}kg)`;
+      clone.querySelector('#pdf1_bags').innerText = `${bags} bags + ${loose} kg`;
+      clone.querySelector('#pdf1_qtl').innerText = totalQtl.toFixed(2) + ' Qtl';
+      clone.querySelector('#pdf1_rate').innerText = '₹' + price.toFixed(2);
+      clone.querySelector('#pdf1_totalAmt').innerText = '₹' + baseAmt.toFixed(2);
+      clone.querySelector('#pdf1_rComm').innerText = commRate + '%';
+      clone.querySelector('#pdf1_aComm').innerText = '₹' + commissionAmt.toFixed(2);
+      clone.querySelector('#pdf1_rLabourI').innerText = '₹' + labourIRate.toFixed(2) + '/bag';
+      clone.querySelector('#pdf1_aLabourI').innerText = '₹' + labourIAmt.toFixed(2);
+      clone.querySelector('#pdf1_rStitch').innerText = '₹' + stitchRate.toFixed(2) + '/bag';
+      clone.querySelector('#pdf1_aStitch').innerText = '₹' + stitchAmt.toFixed(2);
+      clone.querySelector('#pdf1_rLoad').innerText = '₹' + loadRate.toFixed(2) + '/bag';
+      clone.querySelector('#pdf1_aLoad').innerText = '₹' + loadAmt.toFixed(2);
+      const gauElem = clone.querySelector('#pdf1_rGau');
+      if (gauElem) gauElem.innerText = gauRate > 0 ? gauRate + '%' : '—';
+      clone.querySelector('#pdf1_aGau').innerText = '₹' + gauAmt.toFixed(2);
+      clone.querySelector('#pdf1_tCharges').innerText = '₹' + totalCharges.toFixed(2);
+      clone.querySelector('#pdf1_subTotal').innerText = subTotal.toFixed(2);
+      clone.querySelector('#pdf1_avgRate').innerText = avgRate.toFixed(2);
+    } else {
+      // J-Form: calculate effective bags based on half bag weight rule
+      const halfBag = bagWeight / 2;
+      const extraBag = (loose >= halfBag) ? 1 : 0;
+      const effBags = bags + extraBag;
+      const labourJAmt = labourJRate * effBags;
+      const jTotal = baseAmt - labourJAmt;
+      const jAvg = bags > 0 ? jTotal / bags : 0;
+      
+      clone.querySelector('#pdf2_date').innerText = d;
+      clone.querySelector('#pdf2_farmer').innerText = record.farmer;
+      clone.querySelector('#pdf2_crop').innerText = record.crop;
+      clone.querySelector('#pdf2_bags').innerText = `${bags} bags + ${loose} kg`;
+      clone.querySelector('#pdf2_qtl').innerText = totalQtl.toFixed(2) + ' Qtl';
+      clone.querySelector('#pdf2_rate').innerText = price.toFixed(2);
+      clone.querySelector('#pdf2_subTotal').innerText = baseAmt.toFixed(2);
+      clone.querySelector('#pdf2_rLabour').innerText = labourJRate.toFixed(2);
+      clone.querySelector('#pdf2_effBags').innerText = effBags;
+      clone.querySelector('#pdf2_aLabour').innerText = labourJAmt.toFixed(2);
+      clone.querySelector('#pdf2_total').innerText = jTotal.toFixed(2);
+      clone.querySelector('#pdf2_avgRate').innerText = jAvg.toFixed(2);
+    }
+    
+    document.body.appendChild(clone);
+    await new Promise(r => setTimeout(r, 350));
+    try {
+      const canvas = await html2canvas(clone, { scale: 3, backgroundColor: '#ffffff', logging: false });
+      const imgData = canvas.toDataURL('image/png');
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+      const imgWidth = 210, pageHeight = 297;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      let position = 0;
+      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+      let heightLeft = imgHeight - pageHeight;
+      while (heightLeft > 0) {
+        position = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+      }
+      pdf.save(`${type}-Form_${record.farmer.replace(/\s/g, '_')}_${record.crop}.pdf`);
+      showToast(`✅ ${type}-Form saved`);
+    } catch(err) { showToast('❌ PDF failed'); console.error(err); }
+    finally { setTimeout(() => clone.remove(), 200); }
+  }
+
+  async function batchGenerate(type) {
+    const selectedIds = Array.from(document.querySelectorAll('.row-select:checked')).map(cb => parseInt(cb.getAttribute('data-id')));
+    if (selectedIds.length === 0) { showToast('⚠️ Select at least one record'); return; }
+    const records = allRecords.filter(r => selectedIds.includes(r.id));
+    showToast(`📦 Preparing ${records.length} ${type}-Forms...`);
+    const zip = new JSZip();
+    for (let i = 0; i < records.length; i++) {
+      const record = records[i];
+      const templateId = type === 'I' ? 'pdfIFormTemplate' : 'pdfJFormTemplate';
+      const original = document.getElementById(templateId);
+      const clone = original.cloneNode(true);
+      clone.style.position = 'fixed';
+      clone.style.left = '-9999px';
+      clone.style.top = '0';
+      clone.style.width = '820px';
+      clone.style.backgroundColor = '#ffffff';
+      
+      const d = new Date(record.timestamp).toLocaleDateString('en-IN');
+      const bags = record.bags;
+      const loose = record.loose || 0;
+      const bagWeight = record.bagWeight || 50;
+      const totalQtl = record.totalQtl;
+      const price = record.price;
+      const baseAmt = record.baseAmt || record.totalAmount;
+      const commRate = record.commissionRate ?? DEFAULT_RATES.commissionRate;
+      const labourIRate = record.labourIRate ?? DEFAULT_RATES.labourIRate;
+      const stitchRate = record.stitchingRate ?? DEFAULT_RATES.stitchingRate;
+      const loadRate = record.loadingRate ?? DEFAULT_RATES.loadingRate;
+      const gauRate = record.gaushallaRate ?? DEFAULT_RATES.gaushallaRate;
+      const unloadingRate = record.unloadingRate ?? DEFAULT_RATES.unloadingRate;
+      const cleaningRate = record.cleaningRate ?? DEFAULT_RATES.cleaningRate;
+      const labourJRate = unloadingRate + cleaningRate;
+
+      if (type === 'I') {
+        const commissionAmt = (baseAmt * commRate) / 100;
+        const labourIAmt = labourIRate * bags;
+        const stitchAmt = stitchRate * bags;
+        const loadAmt = loadRate * bags;
+        const gauAmt = (baseAmt * gauRate) / 100;
+        const totalCharges = commissionAmt + labourIAmt + stitchAmt + loadAmt + gauAmt;
+        const subTotal = baseAmt + totalCharges;
+        const avgRate = bags > 0 ? subTotal / bags : 0;
+        clone.querySelector('#pdf1_date').innerText = d;
+        clone.querySelector('#pdf1_commodity').innerText = `${record.crop} (${bagWeight}kg)`;
+        clone.querySelector('#pdf1_bags').innerText = `${bags} bags + ${loose} kg`;
+        clone.querySelector('#pdf1_qtl').innerText = totalQtl.toFixed(2) + ' Qtl';
+        clone.querySelector('#pdf1_rate').innerText = '₹' + price.toFixed(2);
+        clone.querySelector('#pdf1_totalAmt').innerText = '₹' + baseAmt.toFixed(2);
+        clone.querySelector('#pdf1_rComm').innerText = commRate + '%';
+        clone.querySelector('#pdf1_aComm').innerText = '₹' + commissionAmt.toFixed(2);
+        clone.querySelector('#pdf1_rLabourI').innerText = '₹' + labourIRate.toFixed(2) + '/bag';
+        clone.querySelector('#pdf1_aLabourI').innerText = '₹' + labourIAmt.toFixed(2);
+        clone.querySelector('#pdf1_rStitch').innerText = '₹' + stitchRate.toFixed(2) + '/bag';
+        clone.querySelector('#pdf1_aStitch').innerText = '₹' + stitchAmt.toFixed(2);
+        clone.querySelector('#pdf1_rLoad').innerText = '₹' + loadRate.toFixed(2) + '/bag';
+        clone.querySelector('#pdf1_aLoad').innerText = '₹' + loadAmt.toFixed(2);
+        const gauElem = clone.querySelector('#pdf1_rGau');
+        if (gauElem) gauElem.innerText = gauRate > 0 ? gauRate + '%' : '—';
+        clone.querySelector('#pdf1_aGau').innerText = '₹' + gauAmt.toFixed(2);
+        clone.querySelector('#pdf1_tCharges').innerText = '₹' + totalCharges.toFixed(2);
+        clone.querySelector('#pdf1_subTotal').innerText = subTotal.toFixed(2);
+        clone.querySelector('#pdf1_avgRate').innerText = avgRate.toFixed(2);
+      } else {
+        const halfBag = bagWeight / 2;
+        const extraBag = (loose >= halfBag) ? 1 : 0;
+        const effBags = bags + extraBag;
+        const labourJAmt = labourJRate * effBags;
+        const jTotal = baseAmt - labourJAmt;
+        const jAvg = bags > 0 ? jTotal / bags : 0;
+        clone.querySelector('#pdf2_date').innerText = d;
+        clone.querySelector('#pdf2_farmer').innerText = record.farmer;
+        clone.querySelector('#pdf2_crop').innerText = record.crop;
+        clone.querySelector('#pdf2_bags').innerText = `${bags} bags + ${loose} kg`;
+        clone.querySelector('#pdf2_qtl').innerText = totalQtl.toFixed(2) + ' Qtl';
+        clone.querySelector('#pdf2_rate').innerText = price.toFixed(2);
+        clone.querySelector('#pdf2_subTotal').innerText = baseAmt.toFixed(2);
+        clone.querySelector('#pdf2_rLabour').innerText = labourJRate.toFixed(2);
+        clone.querySelector('#pdf2_effBags').innerText = effBags;
+        clone.querySelector('#pdf2_aLabour').innerText = labourJAmt.toFixed(2);
+        clone.querySelector('#pdf2_total').innerText = jTotal.toFixed(2);
+        clone.querySelector('#pdf2_avgRate').innerText = jAvg.toFixed(2);
+      }
+      document.body.appendChild(clone);
+      await new Promise(r => setTimeout(r, 250));
+      const canvas = await html2canvas(clone, { scale: 3, backgroundColor: '#ffffff' });
+      const imgData = canvas.toDataURL('image/png');
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
+      const imgWidth = 210;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+      const pdfBlob = pdf.output('blob');
+      zip.file(`${type}-Form_${record.farmer.replace(/\s/g, '_')}_${record.crop}.pdf`, pdfBlob);
+      clone.remove();
+    }
+    const zipBlob = await zip.generateAsync({ type: 'blob' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(zipBlob);
+    link.download = `${type}_Forms_Batch.zip`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+    showToast(`✅ ${records.length} ${type}-Forms zipped`);
+  }
+
+  function exportCSV() {
+    if (allRecords.length === 0) { showToast('No records to export'); return; }
+    const headers = ['Date & Time', 'Farmer Name', 'Crop', 'Bags', 'Loose (kg)', 'Bag Weight (kg)', 'Weight (Qtl)', 'Price/Qtl', 'Purchase Amt (₹)', 'J-Form Deduction (₹)', 'J-Form Payable (₹)'];
+    const rows = allRecords.map(r => [
+      r.timestamp, r.farmer, r.crop, r.bags, r.loose || 0, r.bagWeight || 50, (r.totalQtl || 0).toFixed(2), r.price, (r.baseAmt || r.totalAmount || 0).toFixed(2), (r.labourDeduction || 0).toFixed(2), (r.jFormTotal || 0).toFixed(2)
+    ]);
+    const csvContent = [headers, ...rows].map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `mandi_history_${new Date().toISOString().slice(0,19)}.csv`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+    showToast('📎 CSV exported');
+  }
+
+  function deleteSelected() {
+    const selectedIds = Array.from(document.querySelectorAll('.row-select:checked')).map(cb => parseInt(cb.getAttribute('data-id')));
+    if (selectedIds.length === 0) { showToast('Select records to delete'); return; }
+    if (confirm(`Delete ${selectedIds.length} record(s)?`)) {
+      allRecords = allRecords.filter(r => !selectedIds.includes(r.id));
+      localStorage.setItem('mandiHistory', JSON.stringify(allRecords));
+      loadHistory();
+      showToast(`🗑️ ${selectedIds.length} record(s) deleted`);
+    }
+  }
+
+  function clearAll() {
+    if (confirm('⚠️ PERMANENTLY DELETE ALL RECORDS? This cannot be undone.')) {
+      localStorage.removeItem('mandiHistory');
+      loadHistory();
+      showToast('All history cleared');
+    }
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+  }
+
+  function escapeHtml(str) { return String(str).replace(/[&<>]/g, function(m) { if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m; }); }
+
+  // Event listeners
+  document.getElementById('searchInput').addEventListener('input', applyFilter);
+  document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+  document.getElementById('batchIFormBtn').addEventListener('click', () => batchGenerate('I'));
+  document.getElementById('batchJFormBtn').addEventListener('click', () => batchGenerate('J'));
+  document.getElementById('deleteSelectedBtn').addEventListener('click', deleteSelected);
+  document.getElementById('clearAllBtn').addEventListener('click', clearAll);
+  loadHistory();
+</script>
+</body>
+</html>
